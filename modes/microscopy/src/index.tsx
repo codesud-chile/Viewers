@@ -1,5 +1,5 @@
+import { shouldDisableAllToolsOnMobile } from '@ohif/core/src/utils';
 import i18n from 'i18next';
-
 import { id } from './id';
 import toolbarButtons from './toolbarButtons';
 
@@ -44,21 +44,27 @@ function modeFactory({ modeConfiguration }) {
     /**
      * Lifecycle hooks
      */
-    onModeEnter: ({ servicesManager }: withAppTypes) => {
+    onModeEnter: ({ servicesManager, appConfig }: withAppTypes) => {
       const { toolbarService } = servicesManager.services;
 
       toolbarService.register(toolbarButtons);
-      toolbarService.updateSection('primary', ['MeasurementTools', 'dragPan', 'TagBrowser']);
 
-      toolbarService.updateSection('MeasurementTools', [
-        'line',
-        'point',
-        'polygon',
-        'circle',
-        'box',
-        'freehandpolygon',
-        'freehandline',
-      ]);
+      // Remove ALL tools and settings on mobile devices
+      if (!shouldDisableAllToolsOnMobile(appConfig)) {
+        // Desktop/tablet - show all tools
+        toolbarService.updateSection('primary', ['MeasurementTools', 'dragPan', 'TagBrowser']);
+
+        toolbarService.updateSection('MeasurementTools', [
+          'line',
+          'point',
+          'polygon',
+          'circle',
+          'box',
+          'freehandpolygon',
+          'freehandline',
+        ]);
+      }
+      // On mobile - no toolbar items at all
     },
 
     onModeExit: ({ servicesManager }: withAppTypes) => {

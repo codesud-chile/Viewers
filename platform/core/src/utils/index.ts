@@ -1,50 +1,53 @@
-import ObjectPath from './objectPath';
-import absoluteUrl from './absoluteUrl';
-import guid from './guid';
-import uuidv4 from './uuidv4';
-import sortBy from './sortBy.js';
-import writeScript from './writeScript.js';
-import b64toBlob from './b64toBlob.js';
-//import loadAndCacheDerivedDisplaySets from './loadAndCacheDerivedDisplaySets.js';
-import urlUtil from './urlUtil';
-import makeDeferred from './makeDeferred';
-import makeCancelable from './makeCancelable';
-import hotkeys from './hotkeys';
-import Queue from './Queue';
-import isDicomUid from './isDicomUid';
-import formatDate from './formatDate';
-import formatTime from './formatTime';
-import formatPN from './formatPN';
-import generateAcceptHeader from './generateAcceptHeader';
-import resolveObjectPath from './resolveObjectPath';
-import hierarchicalListUtils from './hierarchicalListUtils';
-import progressTrackingUtils from './progressTrackingUtils';
-import isLowPriorityModality from './isLowPriorityModality';
-import { isImage } from './isImage';
-import isDisplaySetReconstructable from './isDisplaySetReconstructable';
-import sortInstancesByPosition from './sortInstancesByPosition';
-import imageIdToURI from './imageIdToURI';
-import debounce from './debounce';
-import roundNumber from './roundNumber';
-import toNumber from './toNumber';
-import downloadCSVReport from './downloadCSVReport';
-import isEqualWithin from './isEqualWithin';
-import addAccessors from './addAccessors';
+import absoluteUrl from "./absoluteUrl";
+import addAccessors from "./addAccessors";
+import areAllImageOrientationsEqual from "./areAllImageOrientationsEqual";
+import b64toBlob from "./b64toBlob.js";
+import calculateScanAxisNormal from "./calculateScanAxisNormal";
+import { createStudyBrowserTabs } from "./createStudyBrowserTabs";
+import debounce from "./debounce";
+import downloadCSVReport from "./downloadCSVReport";
+import formatDate from "./formatDate";
+import formatPN from "./formatPN";
+import formatTime from "./formatTime";
+import generateAcceptHeader from "./generateAcceptHeader";
+import getClosestOrientationFromIOP from "./getClosestOrientationFromIOP";
+import guid from "./guid";
+import hierarchicalListUtils from "./hierarchicalListUtils";
+import hotkeys from "./hotkeys";
+import imageIdToURI from "./imageIdToURI";
+import isDicomUid from "./isDicomUid";
+import isDisplaySetReconstructable from "./isDisplaySetReconstructable";
+import isEqualWithin from "./isEqualWithin";
+import { isImage } from "./isImage";
+import isLowPriorityModality from "./isLowPriorityModality";
+import isMobileDevice, { isMobileViewport } from "./isMobileDevice";
+import makeCancelable from "./makeCancelable";
+import makeDeferred from "./makeDeferred";
+import * as MeasurementFilters from "./measurementFilters";
+import ObjectPath from "./objectPath";
+import progressTrackingUtils from "./progressTrackingUtils";
+import Queue from "./Queue";
+import resolveObjectPath from "./resolveObjectPath";
+import roundNumber from "./roundNumber";
+import shouldDisableMeasurementTools, { shouldDisableAllToolsOnMobile } from "./shouldDisableMeasurementTools";
+import { sopClassDictionary } from "./sopClassDictionary";
+import sortBy from "./sortBy.js";
+import sortInstancesByPosition from "./sortInstancesByPosition";
 import {
-  sortStudy,
-  sortStudySeries,
-  sortStudyInstances,
-  sortingCriteria,
-  seriesSortCriteria,
   instancesSortCriteria,
-} from './sortStudy';
-import { splitComma, getSplitParam } from './splitComma';
-import { createStudyBrowserTabs } from './createStudyBrowserTabs';
-import { sopClassDictionary } from './sopClassDictionary';
-import * as MeasurementFilters from './measurementFilters';
-import getClosestOrientationFromIOP from './getClosestOrientationFromIOP';
-import calculateScanAxisNormal from './calculateScanAxisNormal';
-import areAllImageOrientationsEqual from './areAllImageOrientationsEqual';
+  seriesSortCriteria,
+  sortingCriteria,
+  sortStudy,
+  sortStudyInstances,
+  sortStudySeries,
+} from "./sortStudy";
+import { getSplitParam, splitComma } from "./splitComma";
+import toNumber from "./toNumber";
+//import loadAndCacheDerivedDisplaySets from './loadAndCacheDerivedDisplaySets.js';
+import urlUtil from "./urlUtil";
+import uuidv4 from "./uuidv4";
+import writeScript from "./writeScript.js";
+
 // Commented out unused functionality.
 // Need to implement new mechanism for derived displaySets using the displaySetManager.
 
@@ -95,6 +98,10 @@ const utils = {
   getClosestOrientationFromIOP,
   calculateScanAxisNormal,
   areAllImageOrientationsEqual,
+  isMobileDevice,
+  isMobileViewport,
+  shouldDisableMeasurementTools,
+  shouldDisableAllToolsOnMobile,
 };
 
 export {
@@ -131,6 +138,10 @@ export {
   createStudyBrowserTabs,
   MeasurementFilters,
   getClosestOrientationFromIOP,
+  isMobileDevice,
+  isMobileViewport,
+  shouldDisableMeasurementTools,
+  shouldDisableAllToolsOnMobile,
 };
 
 export default utils;

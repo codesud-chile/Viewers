@@ -1,84 +1,101 @@
-import toolbarButtons from './toolbarButtons';
-import { id } from './id';
-import initToolGroups from './initToolGroups';
-import i18n from 'i18next';
+import { shouldDisableAllToolsOnMobile } from "@ohif/core/src/utils";
+import i18n from "i18next";
+import { id } from "./id";
+import initToolGroups from "./initToolGroups";
+import toolbarButtons from "./toolbarButtons";
 
 // Allow this mode by excluding non-imaging modalities such as SR, SEG
 // Also, SM is not a simple imaging modalities, so exclude it.
-const NON_IMAGE_MODALITIES = ['ECG', 'SR', 'SEG', 'RTSTRUCT'];
+const NON_IMAGE_MODALITIES = ["ECG", "SR", "SEG", "RTSTRUCT"];
 
 const ohif = {
-  layout: '@ohif/extension-default.layoutTemplateModule.viewerLayout',
-  sopClassHandler: '@ohif/extension-default.sopClassHandlerModule.stack',
+  layout: "@ohif/extension-default.layoutTemplateModule.viewerLayout",
+  sopClassHandler: "@ohif/extension-default.sopClassHandlerModule.stack",
   wsiSopClassHandler:
-    '@ohif/extension-cornerstone.sopClassHandlerModule.DicomMicroscopySopClassHandler',
-  thumbnailList: '@ohif/extension-default.panelModule.seriesList',
+    "@ohif/extension-cornerstone.sopClassHandlerModule.DicomMicroscopySopClassHandler",
+  thumbnailList: "@ohif/extension-default.panelModule.seriesList",
 };
 
 const testExtension = {
-  measurements: '@ohif/extension-test.panelModule.panelMeasurementSeries',
+  measurements: "@ohif/extension-test.panelModule.panelMeasurementSeries",
 };
 
 const tracked = {
-  measurements: '@ohif/extension-measurement-tracking.panelModule.trackedMeasurements',
-  thumbnailList: '@ohif/extension-measurement-tracking.panelModule.seriesList',
-  viewport: '@ohif/extension-measurement-tracking.viewportModule.cornerstone-tracked',
+  measurements:
+    "@ohif/extension-measurement-tracking.panelModule.trackedMeasurements",
+  thumbnailList: "@ohif/extension-measurement-tracking.panelModule.seriesList",
+  viewport:
+    "@ohif/extension-measurement-tracking.viewportModule.cornerstone-tracked",
 };
 
 const dicomsr = {
-  sopClassHandler: '@ohif/extension-cornerstone-dicom-sr.sopClassHandlerModule.dicom-sr',
-  sopClassHandler3D: '@ohif/extension-cornerstone-dicom-sr.sopClassHandlerModule.dicom-sr-3d',
-  viewport: '@ohif/extension-cornerstone-dicom-sr.viewportModule.dicom-sr',
+  sopClassHandler:
+    "@ohif/extension-cornerstone-dicom-sr.sopClassHandlerModule.dicom-sr",
+  sopClassHandler3D:
+    "@ohif/extension-cornerstone-dicom-sr.sopClassHandlerModule.dicom-sr-3d",
+  viewport: "@ohif/extension-cornerstone-dicom-sr.viewportModule.dicom-sr",
 };
 
 const dicomvideo = {
-  sopClassHandler: '@ohif/extension-dicom-video.sopClassHandlerModule.dicom-video',
-  viewport: '@ohif/extension-dicom-video.viewportModule.dicom-video',
+  sopClassHandler:
+    "@ohif/extension-dicom-video.sopClassHandlerModule.dicom-video",
+  viewport: "@ohif/extension-dicom-video.viewportModule.dicom-video",
 };
 
 const dicompdf = {
-  sopClassHandler: '@ohif/extension-dicom-pdf.sopClassHandlerModule.dicom-pdf',
-  viewport: '@ohif/extension-dicom-pdf.viewportModule.dicom-pdf',
+  sopClassHandler: "@ohif/extension-dicom-pdf.sopClassHandlerModule.dicom-pdf",
+  viewport: "@ohif/extension-dicom-pdf.viewportModule.dicom-pdf",
 };
 
 const dicomSeg = {
-  sopClassHandler: '@ohif/extension-cornerstone-dicom-seg.sopClassHandlerModule.dicom-seg',
-  viewport: '@ohif/extension-cornerstone-dicom-seg.viewportModule.dicom-seg',
+  sopClassHandler:
+    "@ohif/extension-cornerstone-dicom-seg.sopClassHandlerModule.dicom-seg",
+  viewport: "@ohif/extension-cornerstone-dicom-seg.viewportModule.dicom-seg",
 };
 
 const cornerstone = {
-  panel: '@ohif/extension-cornerstone.panelModule.panelSegmentation',
-  measurements: '@ohif/extension-cornerstone.panelModule.panelMeasurement',
+  panel: "@ohif/extension-cornerstone.panelModule.panelSegmentation",
+  measurements: "@ohif/extension-cornerstone.panelModule.panelMeasurement",
 };
 
 const dicomPmap = {
-  sopClassHandler: '@ohif/extension-cornerstone-dicom-pmap.sopClassHandlerModule.dicom-pmap',
-  viewport: '@ohif/extension-cornerstone-dicom-pmap.viewportModule.dicom-pmap',
+  sopClassHandler:
+    "@ohif/extension-cornerstone-dicom-pmap.sopClassHandlerModule.dicom-pmap",
+  viewport: "@ohif/extension-cornerstone-dicom-pmap.viewportModule.dicom-pmap",
 };
 
 const extensionDependencies = {
-  '@ohif/extension-default': '^3.0.0',
-  '@ohif/extension-cornerstone': '^3.0.0',
-  '@ohif/extension-measurement-tracking': '^3.0.0',
-  '@ohif/extension-cornerstone-dicom-sr': '^3.0.0',
-  '@ohif/extension-cornerstone-dicom-seg': '^3.0.0',
-  '@ohif/extension-cornerstone-dicom-pmap': '^3.0.0',
-  '@ohif/extension-dicom-pdf': '^3.0.1',
-  '@ohif/extension-dicom-video': '^3.0.1',
-  '@ohif/extension-test': '^0.0.1',
+  "@ohif/extension-default": "^3.0.0",
+  "@ohif/extension-cornerstone": "^3.0.0",
+  "@ohif/extension-measurement-tracking": "^3.0.0",
+  "@ohif/extension-cornerstone-dicom-sr": "^3.0.0",
+  "@ohif/extension-cornerstone-dicom-seg": "^3.0.0",
+  "@ohif/extension-cornerstone-dicom-pmap": "^3.0.0",
+  "@ohif/extension-dicom-pdf": "^3.0.1",
+  "@ohif/extension-dicom-video": "^3.0.1",
+  "@ohif/extension-test": "^0.0.1",
 };
 
 function modeFactory() {
   return {
     id,
-    routeName: 'basic-test',
-    displayName: i18n.t('Modes:Basic Test Mode'),
+    routeName: "basic-test",
+    displayName: i18n.t("Modes:Basic Test Mode"),
     /**
      * Lifecycle hooks
      */
-    onModeEnter: ({ servicesManager, extensionManager, commandsManager }: withAppTypes) => {
-      const { measurementService, toolbarService, toolGroupService, customizationService } =
-        servicesManager.services;
+    onModeEnter: ({
+      servicesManager,
+      extensionManager,
+      commandsManager,
+      appConfig,
+    }: withAppTypes) => {
+      const {
+        measurementService,
+        toolbarService,
+        toolGroupService,
+        customizationService,
+      } = servicesManager.services;
 
       measurementService.clearMeasurements();
 
@@ -87,114 +104,115 @@ function modeFactory() {
 
       // init customizations
       customizationService.setCustomizations([
-        '@ohif/extension-test.customizationModule.custom-context-menu',
+        "@ohif/extension-test.customizationModule.custom-context-menu",
       ]);
 
       toolbarService.register(toolbarButtons);
-      console.debug('toolbarButtons', toolbarButtons);
-      toolbarService.updateSection(toolbarService.sections.primary, [
-        'MeasurementTools',
-        'Zoom',
-        'WindowLevelGroup',
-        'Pan',
-        'Capture',
-        'Layout',
-        'MPR',
-        'Crosshairs',
-        'MoreTools',
-      ]);
+      console.debug("toolbarButtons", toolbarButtons);
 
-      toolbarService.updateSection('WindowLevelGroup', [
-        'WindowLevel',
-        'Soft tissue',
-        'Lung',
-        'Liver',
-        'Bone',
-        'Brain',
-      ]);
+      // Remove ALL tools and settings on mobile devices
+      if (!shouldDisableAllToolsOnMobile(appConfig)) {
+        // Desktop/tablet - show all tools
+        toolbarService.updateSection(toolbarService.sections.primary, [
+          "MeasurementTools",
+          "Zoom",
+          "WindowLevelGroup",
+          "Pan",
+          "Capture",
+          "Layout",
+          "MPR",
+          "Crosshairs",
+          "MoreTools",
+        ]);
+      }
+      // On mobile - no primary toolbar items at all
 
-      toolbarService.updateSection(toolbarService.sections.viewportActionMenu.topLeft, [
-        'orientationMenu',
-        'dataOverlayMenu',
-      ]);
+      // Only configure toolbar sections and tools on non-mobile devices
+      if (!shouldDisableAllToolsOnMobile(appConfig)) {
+        toolbarService.updateSection("WindowLevelGroup", [
+          "WindowLevel",
+          "Soft tissue",
+          "Lung",
+          "Liver",
+          "Bone",
+          "Brain",
+        ]);
 
-      toolbarService.updateSection(toolbarService.sections.viewportActionMenu.bottomMiddle, [
-        'AdvancedRenderingControls',
-      ]);
+        toolbarService.updateSection(
+          toolbarService.sections.viewportActionMenu.topLeft,
+          ["orientationMenu", "dataOverlayMenu"],
+        );
 
-      toolbarService.updateSection('AdvancedRenderingControls', [
-        'voiManualControlMenu',
-        'Colorbar',
-        'opacityMenu',
-        'thresholdMenu',
-      ]);
+        toolbarService.updateSection(
+          toolbarService.sections.viewportActionMenu.bottomMiddle,
+          ["AdvancedRenderingControls"],
+        );
 
-      toolbarService.updateSection(toolbarService.sections.viewportActionMenu.topRight, [
-        'modalityLoadBadge',
-        'trackingStatus',
-        'navigationComponent',
-      ]);
+        toolbarService.updateSection("AdvancedRenderingControls", [
+          "voiManualControlMenu",
+          "Colorbar",
+          "opacityMenu",
+          "thresholdMenu",
+        ]);
 
-      toolbarService.updateSection(toolbarService.sections.viewportActionMenu.bottomLeft, [
-        'windowLevelMenu',
-      ]);
+        toolbarService.updateSection(
+          toolbarService.sections.viewportActionMenu.topRight,
+          ["modalityLoadBadge", "trackingStatus", "navigationComponent"],
+        );
 
-      toolbarService.updateSection('WindowLevelGroup', [
-        'WindowLevel',
-        'Soft tissue',
-        'Lung',
-        'Liver',
-        'Bone',
-        'Brain',
-      ]);
+        toolbarService.updateSection(
+          toolbarService.sections.viewportActionMenu.bottomLeft,
+          ["windowLevelMenu"],
+        );
 
-      toolbarService.updateSection('MeasurementTools', [
-        'Length',
-        'Bidirectional',
-        'ArrowAnnotate',
-        'EllipticalROI',
-        'CircleROI',
-        'PlanarFreehandROI',
-        'SplineROI',
-        'LivewireContour',
-      ]);
+        toolbarService.updateSection("MeasurementTools", [
+          "Length",
+          "Bidirectional",
+          "ArrowAnnotate",
+          "EllipticalROI",
+          "CircleROI",
+          "PlanarFreehandROI",
+          "SplineROI",
+          "LivewireContour",
+        ]);
 
-      toolbarService.updateSection('MoreTools', [
-        'Reset',
-        'rotate-right',
-        'flipHorizontal',
-        'ImageSliceSync',
-        'ReferenceLines',
-        'ImageOverlayViewer',
-        'StackScroll',
-        'invert',
-        'Probe',
-        'Cine',
-        'Angle',
-        'CobbAngle',
-        'Magnify',
-        'RectangleROI',
-        'CalibrationLine',
-        'TagBrowser',
-        'AdvancedMagnify',
-        'UltrasoundDirectionalTool',
-        'WindowLevelRegion',
-      ]);
+        toolbarService.updateSection("MoreTools", [
+          "Reset",
+          "rotate-right",
+          "flipHorizontal",
+          "ImageSliceSync",
+          "ReferenceLines",
+          "ImageOverlayViewer",
+          "StackScroll",
+          "invert",
+          "Probe",
+          "Cine",
+          "Angle",
+          "CobbAngle",
+          "Magnify",
+          "RectangleROI",
+          "CalibrationLine",
+          "TagBrowser",
+          "AdvancedMagnify",
+          "UltrasoundDirectionalTool",
+          "WindowLevelRegion",
+        ]);
+      }
 
       customizationService.setCustomizations(
         {
-          'ohif.hotkeyBindings': {
+          "ohif.hotkeyBindings": {
             $push: [
               {
-                commandName: 'undo',
-                label: 'Undo',
-                keys: ['ctrl+z'],
+                commandName: "undo",
+                label: "Undo",
+                keys: ["ctrl+z"],
                 isEditable: true,
               },
             ],
           },
         },
-        'mode'
+        "mode",
       );
     },
     onModeExit: ({ servicesManager }: withAppTypes) => {
@@ -219,27 +237,32 @@ function modeFactory() {
       series: [],
     },
 
-    isValidMode: function ({ modalities }) {
-      const modalities_list = modalities.split('\\');
+    isValidMode: ({ modalities }) => {
+      const modalities_list = modalities.split("\\");
 
       // Exclude non-image modalities
       return {
-        valid: !!modalities_list.filter(modality => NON_IMAGE_MODALITIES.indexOf(modality) === -1)
-          .length,
+        valid: !!modalities_list.filter(
+          (modality) => NON_IMAGE_MODALITIES.indexOf(modality) === -1,
+        ).length,
         description:
-          'The mode does not support studies that ONLY include the following modalities: SM, ECG, SR, SEG',
+          "The mode does not support studies that ONLY include the following modalities: SM, ECG, SR, SEG",
       };
     },
     routes: [
       {
-        path: 'basic-test',
+        path: "basic-test",
         layoutTemplate: () => {
           return {
             id: ohif.layout,
             props: {
               leftPanels: [tracked.thumbnailList],
               leftPanelResizable: true,
-              rightPanels: [cornerstone.panel, tracked.measurements, testExtension.measurements],
+              rightPanels: [
+                cornerstone.panel,
+                tracked.measurements,
+                testExtension.measurements,
+              ],
               rightPanelResizable: true,
               viewports: [
                 {
@@ -252,7 +275,10 @@ function modeFactory() {
                 },
                 {
                   namespace: dicomsr.viewport,
-                  displaySetsToDisplay: [dicomsr.sopClassHandler, dicomsr.sopClassHandler3D],
+                  displaySetsToDisplay: [
+                    dicomsr.sopClassHandler,
+                    dicomsr.sopClassHandler3D,
+                  ],
                 },
                 {
                   namespace: dicomvideo.viewport,
@@ -277,7 +303,7 @@ function modeFactory() {
       },
     ],
     extensions: extensionDependencies,
-    hangingProtocol: 'default',
+    hangingProtocol: "default",
     sopClassHandlers: [
       dicomvideo.sopClassHandler,
       dicomSeg.sopClassHandler,
@@ -288,7 +314,7 @@ function modeFactory() {
       dicomsr.sopClassHandler3D,
     ],
     hotkeys: {
-      name: 'basic-test-hotkeys',
+      name: "basic-test-hotkeys",
     },
   };
 }

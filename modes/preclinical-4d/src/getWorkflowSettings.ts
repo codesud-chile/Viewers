@@ -10,17 +10,29 @@ const cornerstone = {
   activeViewportWindowLevel: '@ohif/extension-cornerstone.panelModule.activeViewportWindowLevel',
 };
 
-function getDefaultButtons({ toolbarService }) {
-  return [
+function getDefaultButtons({ toolbarService, appConfig }) {
+  const { shouldDisableMeasurementTools } = require('@ohif/core/src/utils');
+
+  const primaryButtons = shouldDisableMeasurementTools(appConfig)
+    ? ['Zoom', 'WindowLevel', 'Crosshairs', 'Pan']
+    : ['MeasurementTools', 'Zoom', 'WindowLevel', 'Crosshairs', 'Pan'];
+
+  const buttons = [
     {
       buttonSection: toolbarService.sections.primary,
-      buttons: ['MeasurementTools', 'Zoom', 'WindowLevel', 'Crosshairs', 'Pan'],
-    },
-    {
-      buttonSection: 'MeasurementTools',
-      buttons: ['Length', 'Bidirectional', 'ArrowAnnotate', 'EllipticalROI'],
+      buttons: primaryButtons,
     },
   ];
+
+  // Only add MeasurementTools section if not disabled on mobile
+  if (!shouldDisableMeasurementTools(appConfig)) {
+    buttons.push({
+      buttonSection: 'MeasurementTools',
+      buttons: ['Length', 'Bidirectional', 'ArrowAnnotate', 'EllipticalROI'],
+    });
+  }
+
+  return buttons;
 }
 
 function getROIThresholdToolbox({ toolbarService }) {
@@ -49,9 +61,9 @@ const defaultLayout = {
   },
 };
 
-function getWorkflowSettings({ servicesManager }) {
+function getWorkflowSettings({ servicesManager, appConfig }) {
   const { toolbarService } = servicesManager.services;
-  const defaultButtons = getDefaultButtons({ toolbarService });
+  const defaultButtons = getDefaultButtons({ toolbarService, appConfig });
   const ROIThresholdToolbox = getROIThresholdToolbox({ toolbarService });
 
   return {

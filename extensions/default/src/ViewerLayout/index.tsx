@@ -1,13 +1,17 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import PropTypes from 'prop-types';
-
-import { InvestigationalUseDialog } from '@ohif/ui-next';
-import { HangingProtocolService, CommandsManager } from '@ohif/core';
+import { CommandsManager, HangingProtocolService } from '@ohif/core';
+import {
+  InvestigationalUseDialog,
+  Onboarding,
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from '@ohif/ui-next';
 import { useAppConfig } from '@state';
-import ViewerHeader from './ViewerHeader';
+import PropTypes from 'prop-types';
+import React, { useCallback, useEffect, useState } from 'react';
 import SidePanelWithServices from '../Components/SidePanelWithServices';
-import { Onboarding, ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@ohif/ui-next';
 import useResizablePanels from './ResizablePanelsHook';
+import ViewerHeader from './ViewerHeader';
 
 const resizableHandleClassName = 'mt-[1px] bg-black';
 

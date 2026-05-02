@@ -1,6 +1,7 @@
+import { shouldDisableMeasurementTools } from '@ohif/core/src/utils';
 import { id } from './id';
-import initWorkflowSteps from './initWorkflowSteps';
 import initToolGroups from './initToolGroups';
+import initWorkflowSteps from './initWorkflowSteps';
 import toolbarButtons from './toolbarButtons';
 
 const extensionDependencies = {
@@ -34,7 +35,12 @@ function modeFactory({ modeConfiguration }) {
     id,
     routeName: 'dynamic-volume',
     displayName: 'Preclinical 4D',
-    onModeEnter: function ({ servicesManager, extensionManager, commandsManager }: withAppTypes) {
+    onModeEnter: ({
+      servicesManager,
+      extensionManager,
+      commandsManager,
+      appConfig,
+    }: withAppTypes) => {
       const {
         measurementService,
         toolbarService,
@@ -52,7 +58,13 @@ function modeFactory({ modeConfiguration }) {
       const { toolNames, Enums } = utilityModule.exports;
 
       measurementService.clearMeasurements();
-      initToolGroups({ toolNames, Enums, toolGroupService, commandsManager, servicesManager });
+      initToolGroups({
+        toolNames,
+        Enums,
+        toolGroupService,
+        commandsManager,
+        servicesManager,
+      });
 
       toolbarService.register(toolbarButtons);
 
@@ -119,10 +131,10 @@ function modeFactory({ modeConfiguration }) {
         }
       );
     },
-    onSetupRouteComplete: ({ servicesManager }: withAppTypes) => {
+    onSetupRouteComplete: ({ servicesManager, appConfig }: withAppTypes) => {
       // This needs to run after hanging protocol matching process because
       // it may change the protocol/stage based on workflow stage settings
-      initWorkflowSteps({ servicesManager });
+      initWorkflowSteps({ servicesManager, appConfig });
     },
     onModeExit: ({ servicesManager }: withAppTypes) => {
       const {

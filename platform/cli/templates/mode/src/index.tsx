@@ -1,4 +1,5 @@
 import { hotkeys } from '@ohif/core';
+import { shouldDisableAllToolsOnMobile } from '@ohif/core/src/utils';
 import { initToolGroups, toolbarButtons } from '@ohif/mode-longitudinal';
 import { id } from './id';
 
@@ -40,7 +41,12 @@ function modeFactory({ modeConfiguration }) {
      * Runs when the Mode Route is mounted to the DOM. Usually used to initialize
      * Services and other resources.
      */
-    onModeEnter: ({ servicesManager, extensionManager, commandsManager }: withAppTypes) => {
+    onModeEnter: ({
+      servicesManager,
+      extensionManager,
+      commandsManager,
+      appConfig,
+    }: withAppTypes) => {
       const { measurementService, toolbarService, toolGroupService } = servicesManager.services;
 
       measurementService.clearMeasurements();
@@ -49,29 +55,35 @@ function modeFactory({ modeConfiguration }) {
       initToolGroups(extensionManager, toolGroupService, commandsManager);
 
       toolbarService.register([...toolbarButtons]);
-      toolbarService.updateSection('primary', [
-        'MeasurementTools',
-        'Zoom',
-        'Pan',
-        'TrackballRotate',
-        'WindowLevel',
-        'Capture',
-        'Layout',
-        'Crosshairs',
-        'MoreTools',
-      ]);
 
-      toolbarService.updateSection('MeasurementTools', [
-        'Length',
-        'Bidirectional',
-        'ArrowAnnotate',
-        'EllipticalROI',
-        'RectangleROI',
-        'CircleROI',
-        'PlanarFreehandROI',
-        'SplineROI',
-        'LivewireContour',
-      ]);
+      // Remove ALL tools and settings on mobile devices
+      if (!shouldDisableAllToolsOnMobile(appConfig)) {
+        // Desktop/tablet - show all tools
+        toolbarService.updateSection('primary', [
+          'MeasurementTools',
+          'Zoom',
+          'Pan',
+          'TrackballRotate',
+          'WindowLevel',
+          'Capture',
+          'Layout',
+          'Crosshairs',
+          'MoreTools',
+        ]);
+
+        toolbarService.updateSection('MeasurementTools', [
+          'Length',
+          'Bidirectional',
+          'ArrowAnnotate',
+          'EllipticalROI',
+          'RectangleROI',
+          'CircleROI',
+          'PlanarFreehandROI',
+          'SplineROI',
+          'LivewireContour',
+        ]);
+      }
+      // On mobile - no toolbar items at all
 
       toolbarService.updateSection('MoreTools', [
         'Reset',

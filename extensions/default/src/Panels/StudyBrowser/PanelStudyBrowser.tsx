@@ -1,12 +1,11 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useImageViewer } from '@ohif/ui-next';
 import { useSystem, utils } from '@ohif/core';
+import { Separator, StudyBrowser, useImageViewer, useViewportGrid } from '@ohif/ui-next';
+import type { CallbackCustomization } from 'platform/core/src/types';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useViewportGrid, StudyBrowser, Separator } from '@ohif/ui-next';
-import { PanelStudyBrowserHeader } from './PanelStudyBrowserHeader';
-import { defaultActionIcons } from './constants';
 import MoreDropdownMenu from '../../Components/MoreDropdownMenu';
-import { CallbackCustomization } from 'platform/core/src/types';
+import { defaultActionIcons } from './constants';
+import { PanelStudyBrowserHeader } from './PanelStudyBrowserHeader';
 
 const { sortStudyInstances, formatDate, createStudyBrowserTabs } = utils;
 
